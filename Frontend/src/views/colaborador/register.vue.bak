@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobHub - Crear Cuenta</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+    background:#f5f6f8;
+    color:#222;
+}
+
+/* OCULTAR FONDO OSCURO */
+.background-image,
+.background-overlay{
+    display:none;
+}
+
+/* HEADER */
+.header{
+    width:100%;
+    padding:20px 50px;
+    background:#fff;
+    border-bottom:1px solid #e8e8e8;
+    position:relative;
+    z-index:10;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.logo img{
+    width:60px;
+    height:60px;
+    object-fit:contain;
+}
+
+.logo-text{
+    display:flex;
+    flex-direction:column;
+}
+
+.logo-title{
+    font-size:28px;
+    font-weight:700;
+    color:#222;
+    line-height:1;
+}
+
+.logo-title span{
+    color:#C86428;
+}
+
+.logo-subtitle{
+    font-size:10px;
+    letter-spacing:2px;
+    color:#C86428;
+    margin-top:5px;
+}
+
+/* CONTENEDOR PRINCIPAL */
+.main-container{
+    min-height:calc(100vh - 90px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:50px 25px;
+}
+
+.content-wrapper{
+    width:100%;
+    max-width:1400px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:70px;
+}
+
+/* TEXTO IZQUIERDO */
+.left-section{
+    flex:1;
+    max-width:600px;
+}
+
+.hero-title{
+    font-size:58px;
+    line-height:1.1;
+    font-weight:700;
+    color:#111;
+    margin-bottom:20px;
+}
+
+.hero-title span{
+    color:#C86428;
+}
+
+.hero-subtitle{
+    font-size:18px;
+    color:#666;
+    line-height:1.8;
+    margin-bottom:35px;
+}
+
+/* TARJETAS */
+.features{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+}
+
+.feature-item{
+    display:flex;
+    gap:18px;
+    align-items:flex-start;
+    background:#fff;
+    padding:25px;
+    border-radius:18px;
+    border:1px solid #ececec;
+    box-shadow:0 2px 10px rgba(0,0,0,.04);
+}
+
+.feature-icon{
+    width:55px;
+    height:55px;
+    background:#fff4ee;
+    border:none;
+    border-radius:14px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-shrink:0;
+}
+
+.feature-icon svg{
+    width:24px;
+    height:24px;
+    color:#C86428;
+}
+
+.feature-content h3{
+    font-size:18px;
+    color:#222;
+    margin-bottom:4px;
+}
+
+.feature-content p{
+    color:#666;
+    font-size:14px;
+    line-height:1.6;
+}
+
+/* FORMULARIO */
+.right-section{
+    width:100%;
+    max-width:650px;
+}
+
+.register-card{
+    width:100%;
+    background:#fff;
+    border:1px solid #e8e8e8;
+    border-radius:24px;
+    padding:40px;
+    box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+
+.form-header{
+    text-align:center;
+    margin-bottom:35px;
+}
+
+.form-title{
+    font-size:34px;
+    font-weight:700;
+    color:#111;
+    margin-bottom:8px;
+}
+
+.step-indicator{
+    color:#666;
+    font-size:14px;
+    margin-bottom:18px;
+}
+
+.step-number{
+    color:#C86428;
+    font-weight:700;
+}
+
+.progress-bar{
+    width:100%;
+    height:6px;
+    background:#ececec;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    width:50%;
+    height:100%;
+    background:#C86428;
+}
+
+/* GRID */
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.full-width{
+    grid-column:1 / -1;
+}
+
+.form-label{
+    margin-bottom:8px;
+    font-size:14px;
+    font-weight:500;
+    color:#333;
+}
+
+/* INPUTS */
+.input-wrapper{
+    position:relative;
+}
+
+.input-icon{
+    position:absolute;
+    left:15px;
+    top:50%;
+    transform:translateY(-50%);
+    width:18px;
+    height:18px;
+    color:#999;
+}
+
+.textarea-icon{
+    top:18px;
+    transform:none;
+}
+
+.form-input,
+.form-select,
+.form-textarea{
+    width:100%;
+    background:#f4f7fc;
+    border:1px solid #dfe3ea;
+    border-radius:12px;
+    color:#333;
+    font-size:14px;
+    font-family:'Poppins',sans-serif;
+    padding:14px 14px 14px 45px;
+    transition:.3s;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder{
+    color:#888;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus{
+    outline:none;
+    border-color:#C86428;
+    box-shadow:0 0 0 3px rgba(200,100,40,.12);
+}
+
+.form-textarea{
+    min-height:120px;
+    resize:none;
+}
+
+.form-select{
+    appearance:none;
+    cursor:pointer;
+}
+
+.form-select option{
+    background:#fff;
+    color:#222;
+}
+
+.select-wrapper{
+    position:relative;
+}
+
+.select-arrow{
+    position:absolute;
+    right:15px;
+    top:50%;
+    transform:translateY(-50%);
+    width:18px;
+    height:18px;
+    color:#999;
+    pointer-events:none;
+}
+
+.error-message{
+    margin-top:6px;
+    color:#e74c3c;
+    font-size:12px;
+}
+
+/* BOTON */
+.btn-submit{
+    width:100%;
+    margin-top:25px;
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    background:#C86428;
+    color:#fff;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    transition:.3s;
+}
+
+.btn-submit:hover{
+    background:#b85b22;
+    transform:translateY(-2px);
+}
+
+/* DIVIDER */
+.divider{
+    text-align:center;
+    margin:25px 0 15px;
+    color:#999;
+}
+
+.login-link{
+    text-align:center;
+    font-size:14px;
+    color:#666;
+}
+
+.login-link a{
+    color:#C86428;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.login-link a:hover{
+    text-decoration:underline;
+}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+
+    .content-wrapper{
+        flex-direction:column;
+    }
+
+    .left-section{
+        text-align:center;
+        max-width:800px;
+    }
+
+    .hero-title{
+        font-size:48px;
+    }
+}
+
+@media(max-width:768px){
+
+    .header{
+        padding:15px 20px;
+    }
+
+    .hero-title{
+        font-size:38px;
+    }
+
+    .hero-subtitle{
+        font-size:15px;
+    }
+
+    .register-card{
+        padding:25px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .form-title{
+        font-size:28px;
+    }
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator{
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+    <!-- FONDO -->
+    <div class="background-image"></div>
+    <div class="background-overlay"></div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo">
+            <img src="{{ asset('images/logo-jobhub.png') }}" alt="JobHub Logo">
+
+            <div class="logo-text">
+                <div class="logo-title">
+                    JOB<span>HUB</span>
+                </div>
+
+                <div class="logo-subtitle">
+                    CONECTANDO OPORTUNIDADES
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO -->
+    <main class="main-container">
+
+        <div class="content-wrapper">
+
+            <!-- IZQUIERDA -->
+            <section class="left-section">
+
+                <h1 class="hero-title">
+                    Crea tu cuenta y accede a miles de
+                    <span>oportunidades</span>
+                </h1>
+
+                <p class="hero-subtitle">
+                    Completa tus datos para comenzar a conectar con trabajos y clientes.
+                </p>
+
+                <div class="features">
+
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                        </div>
+
+                        <div class="feature-content">
+                            <h3>Perfil profesional</h3>
+                            <p>Destaca tus habilidades y experiencia.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745"/>
+                            </svg>
+                        </div>
+
+                        <div class="feature-content">
+                            <h3>Más oportunidades</h3>
+                            <p>Encuentra trabajos cerca de ti.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 15v2m-6 4h12"/>
+                            </svg>
+                        </div>
+
+                        <div class="feature-content">
+                            <h3>Seguro y confiable</h3>
+                            <p>Protegemos tu información.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FORMULARIO -->
+            <section class="right-section">
+
+                <div class="register-card">
+
+                    <div class="form-header">
+
+                        <h2 class="form-title">
+                            Crear Cuenta
+                        </h2>
+
+                        <p class="step-indicator">
+                            Paso <span class="step-number">1</span> de 2
+                        </p>
+
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+
+                    </div>
+
+                    <form action="{{ route('register') }}" method="POST">
+
+                        @csrf
+
+                        <div class="form-grid">
+
+                            <!-- NOMBRE -->
+                            <div class="form-group">
+                                <label class="form-label">Nombre completo</label>
+
+                                <div class="input-wrapper">
+
+                                    <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M16 7a4 4 0 11-8 0"/>
+                                    </svg>
+
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        class="form-input"
+                                        placeholder="Ingresa tu nombre completo"
+                                        value="{{ old('name') }}"
+                                        required
+                                    >
+                                </div>
+
+                                @error('name')
+                                    <span class="error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <!-- EMAIL -->
+                            <div class="form-group">
+                                <label class="form-label">Correo electrónico</label>
+
+                                <div class="input-wrapper">
+
+                                    <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 8l7.89 5.26"/>
+                                    </svg>
+
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        class="form-input"
+                                        placeholder="Ingresa tu correo"
+                                        value="{{ old('email') }}"
+                                        required
+                                    >
+                                </div>
+
+                                @error('email')
+                                    <span class="error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <!-- TELEFONO -->
+                            <div class="form-group">
+                                <label class="form-label">Número de teléfono</label>
+
+                                <div class="input-wrapper">
+
+                                    <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 5a2 2 0 012-2"/>
+                                    </svg>
+
+                                    <input
+                                        type="tel"
+                                        name="phone"
+                                        class="form-input"
+                                        placeholder="Ingresa tu teléfono"
+                                        value="{{ old('phone') }}"
+                                        required
+                                    >
+                                </div>
+
+                                @error('phone')
+                                    <span class="error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <!-- FECHA -->
+                            <div class="form-group">
+                                <label class="form-label">Fecha de nacimiento</label>
+
+                                <div class="input-wrapper">
+
+                                    <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M8 7V3m8 4V3"/>
+                                    </svg>
+
+                                    <input
+                                        type="date"
+                                        name="birthdate"
+                                        class="form-input"
+                                        value="{{ old('birthdate') }}"
+                                        required
+                                    >
+                                </div>
+
+                                @error('birthdate')
+                                    <span class="error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <!-- DIRECCION -->
+                            <div class="form-group">
+                                <label class="form-label">Dirección</label>
+
+                                <div class="input-wrapper">
+
+                                    <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17.657 16.657L13.414 20.9"/>
+                                    </svg>
+
+                                    <input
+                                        type="text"
+                                        name="address"
+                                        class="form-input"
+                                        placeholder="Ingresa tu dirección"
+                                        value="{{ old('address') }}"
+                                        required
+                                    >
+                                </div>
+
+                                @error('address')
+                                    <span class="error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <!-- GENERO -->
+                            <div class="form-group">
+                                <label class="form-label">Género</label>
+
+                                <div class="select-wrapper">
+
+                                    <div class="input-wrapper">
+
+                                        <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 4.354a4 4 0 110 5.292"/>
+                                        </svg>
+
+                                        <select name="gender" class="form-select" required>
+
+                                            <option value="">Selecciona tu género</option>
+
+                                            <option value="male">Masculino</option>
+                                            <option value="female">Femenino</option>
+                                            <option value="other">Otro</option>
+                                            <option value="prefer_not_say">
+                                                Prefiero no decir
+                                            </option>
+
+                                        </select>
+
+                                        <svg class="select-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 9l-7 7-7-7"/>
+                                        </svg>
+
+                                    </div>
+
+                                </div>
+
+                                @error('gender')
+                                    <span class="error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <!-- EXPERIENCIA -->
+                            <div class="form-group full-width">
+
+                                <label class="form-label">
+                                    Experiencia laboral
+                                </label>
+
+                                <div class="input-wrapper">
+
+                                    <svg class="input-icon textarea-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M21 13.255A23.931 23.931 0 0112 15"/>
+                                    </svg>
+
+                                    <textarea
+                                        name="experience"
+                                        class="form-textarea"
+                                        placeholder="Cuéntanos sobre tu experiencia laboral"
+                                    >{{ old('experience') }}</textarea>
+
+                                </div>
+
+                                @error('experience')
+                                    <span class="error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="btn-submit">
+
+                            Continuar a documentación
+
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M14 5l7 7m0 0l-7 7"/>
+                            </svg>
+
+                        </button>
+
+                    </form>
+
+                    <div class="divider">
+                        o
+                    </div>
+
+                    <p class="login-link">
+                        ¿Ya tienes cuenta?
+                        <a href="{{ route('login') }}">
+                            Iniciar sesión
+                        </a>
+                    </p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

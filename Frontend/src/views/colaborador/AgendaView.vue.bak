@@ -1,0 +1,264 @@
+﻿<script setup>
+</script>
+
+<template>
+  <main class="page agenda-page">
+ <section class="page-header">
+ <div>
+ <p class=\small-label\>Agenda</p>
+ <h1>Gestiona tus servicios programados</h1>
+ </div>
+ <div class="header-actions">
+ <button class="ghost-button">Filtrar</button>
+ <button class="button primary">+ Nuevo servicio</button>
+ </div>
+ </section>
+
+ <section class="calendar-card">
+ <div class="calendar-top">
+ <span>Enero 2024</span>
+ <button class=\ghost-button\>Hoy</button>
+ </div>
+ <div class="week-days">
+ <div class="day-item"><span>Lun</span><strong>13</strong></div>
+ <div class="day-item"><span>Mar</span><strong>14</strong></div>
+ <div class=\day-item active\><span>Mié</span><strong>15</strong></div>
+ <div class=\day-item\><span>Jue</span><strong>16</strong></div>
+ <div class=\day-item\><span>Vie</span><strong>17</strong></div>
+ <div class=\day-item\><span>Sáb</span><strong>18</strong></div>
+ <div class=\day-item\><span>Dom</span><strong>19</strong></div>
+ </div>
+ </section>
+
+ <section class="service-list">
+ <div class="section-title">Servicios del día – Miércoles 15</div>
+ <article class="service-card">
+ <div class="service-badge">09:00</div>
+ <div>
+ <strong>María García</strong>
+ <p>Limpieza profunda · Col. Roma Norte · <span class=\price\> MXN</span></p>
+ </div>
+ <span class=\status confirmed\>Confirmado</span>
+ </article>
+ <article class=\service-card\>
+ <div class=\service-badge\>12:30</div>
+ <div>
+ <strong>Carlos Mendoza</strong>
+ <p>Plomería básica · Col. Condesa · <span class=\price\> MXN</span></p>
+ </div>
+ <span class=\status progress\>En progreso</span>
+ </article>
+ <article class=\service-card\>
+ <div class=\service-badge\>15:00</div>
+ <div>
+ <strong>Ana Rodríguez</strong>
+ <p>Electricidad · Col. Polanco · <span class=\price\> MXN</span></p>
+ </div>
+ <span class=\status pending\>Pendiente</span>
+ </article>
+ <article class=\service-card\>
+ <div class=\service-badge\>17:30</div>
+ <div>
+ <strong>Luis Hernández</strong>
+ <p>Jardinería · Col. Del Valle · <span class=\price\> MXN</span></p>
+ </div>
+ <span class=\status confirmed\>Confirmado</span>
+ </article>
+ </section>
+ </main>
+</template>
+
+<style scoped>
+.page {
+ display: grid;
+ gap: 1.5rem;
+}
+
+.page-header {
+ display: flex;
+ justify-content: space-between;
+ gap: 1rem;
+ align-items: center;
+ flex-wrap: wrap;
+}
+
+.page-header h1 {
+ margin: 0.25rem 0 0;
+ font-size: 2rem;
+}
+
+.small-label {
+ margin: 0;
+ color: #6b7280;
+ font-size: 0.85rem;
+ text-transform: uppercase;
+ letter-spacing: 0.08em;
+}
+
+.header-actions {
+ display: flex;
+ gap: 0.75rem;
+ flex-wrap: wrap;
+}
+
+.button,
+.ghost-button {
+ border: 1px solid transparent;
+ border-radius: 999px;
+ padding: 0.95rem 1.35rem;
+ font-size: 0.95rem;
+ cursor: pointer;
+}
+
+.button.primary {
+ background: #f97316;
+ color: white;
+}
+
+.ghost-button {
+ background: #fff;
+ color: #111827;
+ border-color: #e5e7eb;
+}
+
+.calendar-card {
+ background: #fff;
+ border: 1px solid #e5e7eb;
+ border-radius: 1.75rem;
+ padding: 1.5rem;
+ display: grid;
+ gap: 1.25rem;
+}
+
+.calendar-top {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+}
+
+.week-days {
+ display: grid;
+ grid-template-columns: repeat(7, minmax(0, 1fr));
+ gap: 0.85rem;
+}
+
+.day-item {
+ padding: 1rem;
+ border-radius: 1.25rem;
+ text-align: center;
+ background: #f8fafc;
+}
+
+.day-item.active {
+ background: #f97316;
+ color: white;
+}
+
+.day-item span {
+ display: block;
+ font-size: 0.85rem;
+ color: #6b7280;
+}
+
+.day-item strong {
+ display: block;
+ margin-top: 0.4rem;
+ font-size: 1.05rem;
+}
+
+.service-list {
+ display: grid;
+ gap: 1rem;
+}
+
+.section-title {
+ font-size: 1.1rem;
+ font-weight: 700;
+ margin: 0;
+}
+
+.service-card {
+ display: grid;
+ grid-template-columns: 90px 1fr auto;
+ align-items: center;
+ gap: 1rem;
+ padding: 1rem 1.25rem;
+ border-radius: 1.25rem;
+ background: #fff;
+ border: 1px solid #e5e7eb;
+}
+
+.service-badge {
+ padding: 0.85rem 0.9rem;
+ border-radius: 1.25rem;
+ background: #fdf2f8;
+ color: #b91c1c;
+ font-weight: 700;
+ text-align: center;
+}
+
+.service-card strong {
+ display: block;
+ margin-bottom: 0.35rem;
+}
+
+.service-card p {
+ margin: 0;
+ color: #6b7280;
+}
+
+.price {
+ color: #10b981;
+ font-weight: 700;
+}
+
+.status {
+ font-size: 0.8rem;
+ font-weight: 700;
+ text-transform: uppercase;
+ padding: 0.5rem 0.85rem;
+ border-radius: 999px;
+}
+
+.status.confirmed {
+ background: #ecfdf5;
+ color: #166534;
+}
+
+.status.progress {
+ background: #fef3c7;
+ color: #92400e;
+}
+
+.status.pending {
+ background: #fef2f2;
+ color: #991b1b;
+}
+
+@media (max-width: 940px) {
+ .page-header,
+ .calendar-top {
+ flex-direction: column;
+ align-items: stretch;
+ }
+
+ .week-days {
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ }
+}
+
+@media (max-width: 640px) {
+ .week-days {
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
+
+ .service-card {
+ grid-template-columns: 1fr;
+ gap: 0.75rem;
+ }
+
+ .service-card > :last-child {
+ justify-self: start;
+ }
+}
+</style>
