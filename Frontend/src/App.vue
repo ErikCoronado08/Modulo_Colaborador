@@ -1,4 +1,3 @@
-
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
@@ -34,6 +33,7 @@ const logout = () => {
 
       <nav class="nav-links">
         <RouterLink to="/" exact-active-class="active">Inicio</RouterLink>
+        <RouterLink to="/servicios" exact-active-class="active">Servicios</RouterLink>
         <RouterLink to="/agenda" exact-active-class="active">Agenda</RouterLink>
         <RouterLink to="/mensajes" exact-active-class="active">Mensajes</RouterLink>
         <RouterLink to="/perfil" exact-active-class="active">Perfil</RouterLink>
