@@ -343,78 +343,53 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
+import axios from 'axios'
 
 const currentView = ref('list')
 const currentStep = ref(1)
 const textoBusqueda = ref('')
 
-const services = ref([
-  {
-    id: 1,
-    nombre: "Carlos Mendoza",
-    correo: "carlos.m@jobhub.com",
-    oficio: "Carpintería",
-    subcategoria: "Muebles a medida",
-    estado: "ACTIVO",
-    documentacion: "Completa",
-    quejas: 0,
-    registro: "12/03/2023",
-    tipoTarifa: "Por hora",
-    precioUnidad: 250,
-    experiencia: "10 años en fabricación de closets, puertas y restauración de madera.",
-    descripcion: "Ofrezco servicio de carpintería fina residencial. Armado de muebles y barnizado.",
-    herramientas: ["Herramientas manuales", "Vehículo propio"]
-  },
-  {
-    id: 2,
-    nombre: "Elena Ramírez",
-    correo: "elena.r@jobhub.com",
-    oficio: "Plomería",
-    subcategoria: "Instalaciones",
-    estado: "PENDIENTE",
-    documentacion: "En revisión",
-    quejas: 0,
-    registro: "05/11/2023",
-    tipoTarifa: "Por servicio base",
-    precioUnidad: 350,
-    experiencia: "Especialista en detección de fugas ocultas y mantenimiento.",
-    descripcion: "Reparación de tuberías, instalación de sanitarios y bombas de agua.",
-    herramientas: ["Herramientas manuales"]
-  },
-  {
-    id: 3,
-    nombre: "Roberto Gómez",
-    correo: "r.gomez@empresa.com",
-    oficio: "Electricidad",
-    subcategoria: "Mantenimiento",
-    estado: "SUSPENDIDO",
-    documentacion: "Bloqueada",
-    quejas: 3,
-    registro: "20/01/2023",
-    tipoTarifa: "Por hora",
-    precioUnidad: 280,
-    experiencia: "Técnico electricista residencial y comercial.",
-    descripcion: "Cableado general, balanceo de cargas y cortos circuitos.",
-    herramientas: ["Multímetro / Probadores"]
-  },
-  {
-    id: 4,
-    nombre: "Sofía Castillo",
-    correo: "s.castillo@mail.com",
-    oficio: "Soporte Técnico",
-    subcategoria: "Domótica",
-    estado: "VERIFICADO",
-    documentacion: "Auditada",
-    quejas: 0,
-    registro: "15/05/2023",
-    tipoTarifa: "Por proyecto",
-    precioUnidad: 180,
-    experiencia: "Instalación de cámaras y sistemas inteligentes.",
-    descripcion: "Configuración de redes, CCTV y automatización.",
-    herramientas: ["Herramientas manuales", "Equipo de Protección"]
+// El array ahora inicia vacío y se llena con Mongo
+const services = ref([])
+const cargando = ref(true)
+
+const cargarColaboradores = async () => {
+  try {
+    const respuesta = await axios.get('http://127.0.0.1:8000/api/colaboradores')
+    
+    // Mapeamos los datos de MongoDB para que encajen con tu tabla
+    services.value = respuesta.data.map(colab => {
+      // ESTA ES LA CLAVE: Extraemos el ID sin importar cómo lo formatee Laravel/Mongo
+      const idReal = colab.id || (colab._id && colab._id.$oid ? colab._id.$oid : colab._id);
+
+      return {
+        id: idReal, // Ahora Vue jamás perderá el identificador
+        nombre: colab.nombre_completo,
+        correo: colab.email,
+        oficio: colab.especialidades && colab.especialidades.length > 0 ? colab.especialidades[0] : 'General',
+        subcategoria: colab.subcategoria || 'Servicios',
+        estado: colab.estado || 'PENDIENTE',
+        documentacion: colab.documentacion || 'En revisión',
+        quejas: colab.quejas || 0,
+        registro: colab.created_at ? new Date(colab.created_at).toLocaleDateString('es-ES') : new Date().toLocaleDateString('es-ES'),
+        tipoTarifa: colab.tipoTarifa || 'Por hora',
+        precioUnidad: colab.precioUnidad || 0,
+        experiencia: colab.experiencia || '',
+        descripcion: colab.descripcion || '',
+        herramientas: colab.herramientas || []
+      }
+    })
+  } catch (error) {
+    console.error("Error al cargar colaboradores:", error)
+  } finally {
+    cargando.value = false
   }
-])
+}
+
+onMounted(() => {
+  cargarColaboradores()
+})
 
 const form = reactive({
   id: null,
@@ -436,7 +411,6 @@ const form = reactive({
 const oficiosDisponibles = ['Carpintería', 'Plomería', 'Electricidad', 'Albañilería', 'Soporte Técnico']
 const herramientasOpciones = ['Herramientas manuales', 'Herramientas eléctricas', 'Equipo de Protección (EPP)', 'Vehículo propio', 'Andamios / Escaleras', 'Multímetro / Probadores']
 
-// MÓDULOS COMPUTADOS EXTRACTOS (Cero conflictos con llaves inline)
 const totalVerificados = computed(() => {
   return services.value.filter(s => s.estado === 'VERIFICADO' || s.estado === 'ACTIVO').length
 })
@@ -462,7 +436,6 @@ const serviciosFiltrados = computed(() => {
 const openForm = (serviceToEdit = null) => {
   currentStep.value = 1
   if (serviceToEdit) {
-    // Corregido mapeo de backend de "experience" a reactivo "experiencia"
     const clone = JSON.parse(JSON.stringify(serviceToEdit))
     if (clone.experience && !clone.experiencia) {
       clone.experiencia = clone.experience
@@ -470,19 +443,9 @@ const openForm = (serviceToEdit = null) => {
     Object.assign(form, clone)
   } else {
     Object.assign(form, {
-      id: null,
-      nombre: '',
-      correo: '',
-      oficio: 'Carpintería',
-      subcategoria: '',
-      tipoTarifa: 'Por hora',
-      precioUnidad: '',
-      experiencia: '',
-      descripcion: '',
-      herramientas: [],
-      estado: 'PENDIENTE',
-      documentacion: 'En revisión',
-      quejas: 0,
+      id: null, nombre: '', correo: '', oficio: 'Carpintería', subcategoria: '',
+      tipoTarifa: 'Por hora', precioUnidad: '', experiencia: '', descripcion: '',
+      herramientas: [], estado: 'PENDIENTE', documentacion: 'En revisión', quejas: 0,
       registro: new Date().toLocaleDateString('es-ES')
     })
   }
@@ -505,19 +468,44 @@ const prevStep = () => {
   else currentView.value = 'list'
 }
 
-const saveService = () => {
-  if (form.id) {
-    const index = services.value.findIndex(s => s.id === form.id)
-    if (index !== -1) services.value[index] = { ...form }
-  } else {
-    services.value.push({ ...form, id: Date.now() })
+// Función actualizada con Axios para CREAR (POST) o ACTUALIZAR (PUT)
+const saveService = async () => {
+  cargando.value = true
+  try {
+    if (form.id) {
+      // ACTUALIZAR: Enviamos el ID al endpoint
+      await axios.put(`http://127.0.0.1:8000/api/colaboradores/${form.id}`, form)
+    } else {
+      // CREAR: Nuevo registro
+      await axios.post('http://127.0.0.1:8000/api/colaboradores', form)
+    }
+    
+    // Recargamos la tabla de MongoDB
+    await cargarColaboradores()
+    currentView.value = 'list'
+  } catch (error) {
+    console.error("Error al guardar el colaborador:", error)
+    alert("Hubo un problema al guardar los datos.")
+  } finally {
+    cargando.value = false
   }
-  currentView.value = 'list'
 }
 
-const eliminarService = (id) => {
-  if (confirm('¿Estás seguro de que deseas eliminar permanentemente a este colaborador de los servicios?')) {
-    services.value = services.value.filter(s => s.id !== id)
+// Función actualizada con Axios para ELIMINAR (DELETE)
+const eliminarService = async (id) => {
+  if (confirm('¿Estás seguro de que deseas eliminar permanentemente a este colaborador?')) {
+    cargando.value = true
+    try {
+      await axios.delete(`http://127.0.0.1:8000/api/colaboradores/${id}`)
+      
+      // Recargamos la tabla de MongoDB
+      await cargarColaboradores()
+    } catch (error) {
+      console.error("Error al eliminar el colaborador:", error)
+      alert("Hubo un problema al intentar eliminar el registro.")
+    } finally {
+      cargando.value = false
+    }
   }
 }
 </script>

@@ -38,29 +38,33 @@
       <!-- ================== COLUMNA IZQUIERDA (Contenido Principal) ================== -->
       <div class="lg:col-span-8 flex flex-col gap-6">
         
-        <!-- Resumen Financiero (Optimizado horizontalmente) -->
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-          <h3 class="font-bold text-gray-900 mb-5 text-[14px]">Resumen Financiero</h3>
+        <!-- Resumen Financiero -->
+        <div v-if="cargando" class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 text-center text-[#bd4a18] font-bold animate-pulse">
+          Cargando detalle financiero...
+        </div>
+
+        <div v-else-if="liquidacion" class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <h3 class="font-bold text-gray-900 mb-5 text-[14px]">Resumen Financiero: {{ liquidacion.folio_servicio }}</h3>
           <div class="flex flex-col md:flex-row gap-6">
             <!-- Desglose -->
             <div class="flex-1 space-y-3 text-[13px]">
               <div class="flex justify-between py-2 border-b border-gray-50">
                 <span class="text-gray-500 font-medium">Monto Bruto</span>
-                <span class="font-bold text-gray-900">$1,000.00</span>
+                <span class="font-bold text-gray-900">${{ liquidacion.desgloses?.monto_bruto?.toFixed(2) }}</span>
               </div>
               <div class="flex justify-between py-2 border-b border-gray-50">
                 <span class="text-gray-500 font-medium">Comisión de Plataforma</span>
-                <span class="font-bold text-[#dc2626]">-$150.00</span>
+                <span class="font-bold text-[#dc2626]">-${{ liquidacion.desgloses?.comision?.toFixed(2) }}</span>
               </div>
               <div class="flex justify-between py-2">
                 <span class="text-gray-500 font-medium">Impuestos retenidos</span>
-                <span class="font-bold text-[#dc2626]">-$50.00</span>
+                <span class="font-bold text-[#dc2626]">-${{ liquidacion.desgloses?.impuestos?.toFixed(2) }}</span>
               </div>
             </div>
             <!-- Caja de Ganancia Neta -->
             <div class="md:w-[240px] bg-gray-50 rounded-lg p-5 flex flex-col justify-center border border-gray-100 border-l-[4px] border-l-[#bd4a18]">
               <span class="font-bold text-gray-900 text-[13px] mb-1">Ganancia Neta a Transferir</span>
-              <span class="text-[26px] font-black text-[#bd4a18] leading-tight">$800.00 <span class="text-[13px] font-bold">MXN</span></span>
+              <span class="text-[26px] font-black text-[#bd4a18] leading-tight">${{ liquidacion.monto?.toFixed(2) }} <span class="text-[13px] font-bold">MXN</span></span>
             </div>
           </div>
         </div>
@@ -145,16 +149,40 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import axios from 'axios'
 
-const notas = ref('Servicio de plomería completado sin contratiempos.')
+const notas = ref('Servicio completado sin contratiempos.')
 const descargando = ref(false)
 
+// Variables reactivas
+const liquidacion = ref(null)
+const cargando = ref(true)
+
+const cargarDetalle = async () => {
+  try {
+    const respuesta = await axios.get('http://127.0.0.1:8000/api/dashboard')
+    
+    // Para este detalle, tomamos la primera transacción que viene de Mongo
+    if (respuesta.data.transacciones && respuesta.data.transacciones.length > 0) {
+      liquidacion.value = respuesta.data.transacciones[0]
+    }
+  } catch (error) {
+    console.error("Error al cargar la liquidación:", error)
+  } finally {
+    cargando.value = false
+  }
+}
+
+onMounted(() => {
+  cargarDetalle()
+})
+
 const cronograma = [
-  { titulo: 'Servicio Aprobado', fecha: '25/07/2023 - 10:30 AM', completado: true },
-  { titulo: 'Procesando Pago', fecha: '25/07/2023 - 11:15 AM', completado: true },
-  { titulo: 'Transferencia Bancaria (BBVA)', fecha: '25/07/2023 - 01:45 PM', completado: true },
-  { titulo: 'Liquidación Completada', fecha: '25/07/2023 - 02:10 PM', completado: true },
+  { titulo: 'Servicio Aprobado', fecha: '10:30 AM', completado: true },
+  { titulo: 'Procesando Pago', fecha: '11:15 AM', completado: true },
+  { titulo: 'Transferencia Bancaria', fecha: '01:45 PM', completado: true },
+  { titulo: 'Liquidación Completada', fecha: '02:10 PM', completado: true },
 ]
 
 const guardarNotas = () => {
@@ -165,7 +193,7 @@ const descargarFactura = () => {
   descargando.value = true
   setTimeout(() => {
     descargando.value = false
-    alert('Comprobante_JB-1001.pdf descargado correctamente.')
+    alert(`Comprobante_${liquidacion.value?.folio_servicio || '0000'}.pdf descargado correctamente.`)
   }, 1500)
 }
 </script>

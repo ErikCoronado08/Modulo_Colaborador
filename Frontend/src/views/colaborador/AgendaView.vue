@@ -1,5 +1,51 @@
-
 <script setup>
+import { ref, onMounted } from 'vue'
+import axios from 'axios'
+
+const serviciosAgenda = ref([])
+const cargando = ref(true)
+
+// Función para obtener los servicios desde Laravel
+const cargarAgenda = async () => {
+  try {
+    const respuesta = await axios.get('http://127.0.0.1:8000/api/dashboard')
+    
+    // Mapeamos los datos de Mongo específicamente para el formato de la Agenda
+    serviciosAgenda.value = respuesta.data.servicios.map(s => {
+      // Extraemos solo la hora de la fecha guardada
+      const fechaObj = new Date(s.fecha)
+      const horaFormateada = fechaObj.toLocaleTimeString('es-MX', {
+        hour: '2-digit', minute: '2-digit'
+      })
+
+      return {
+        id: s._id || s.folio,
+        cliente: s.cliente,
+        servicio: s.servicio,
+        hora: horaFormateada,
+        estado: s.estatus,
+        // Agregamos el monto real formateado
+        monto: `$${s.monto.toLocaleString('en-US', {minimumFractionDigits: 2})}`
+      }
+    })
+  } catch (error) {
+    console.error("Error al cargar la agenda:", error)
+  } finally {
+    cargando.value = false
+  }
+}
+
+onMounted(() => {
+  cargarAgenda()
+})
+
+// Función para asignar el color de la tarjeta según el estado
+const getClassPorEstado = (estado) => {
+  const estatus = estado.toLowerCase()
+  if (estatus === 'completado') return 'confirmed'
+  if (estatus === 'en proceso' || estatus === 'en progreso') return 'progress'
+  return 'pending' // Por defecto para Pendiente, Cancelado, etc.
+}
 </script>
 
 <template>
@@ -18,60 +64,52 @@
     <section class="calendar-card">
       <div class="calendar-top">
         <div>
-          <p class="small-label">Enero 2024</p>
+          <p class="small-label">Junio 2026</p>
           <strong>Visión semanal</strong>
         </div>
         <button class="ghost-button">Hoy</button>
       </div>
       <div class="week-days">
-        <div class="day-item"><span>Lun</span><strong>13</strong></div>
-        <div class="day-item"><span>Mar</span><strong>14</strong></div>
-        <div class="day-item active"><span>Mié</span><strong>15</strong></div>
-        <div class="day-item"><span>Jue</span><strong>16</strong></div>
-        <div class="day-item"><span>Vie</span><strong>17</strong></div>
-        <div class="day-item"><span>Sáb</span><strong>18</strong></div>
-        <div class="day-item"><span>Dom</span><strong>19</strong></div>
+        <div class="day-item"><span>Lun</span><strong>15</strong></div>
+        <div class="day-item active"><span>Mar</span><strong>16</strong></div>
+        <div class="day-item"><span>Mié</span><strong>17</strong></div>
+        <div class="day-item"><span>Jue</span><strong>18</strong></div>
+        <div class="day-item"><span>Vie</span><strong>19</strong></div>
+        <div class="day-item"><span>Sáb</span><strong>20</strong></div>
+        <div class="day-item"><span>Dom</span><strong>21</strong></div>
       </div>
     </section>
 
     <section class="service-list">
-      <div class="section-title">Servicios del día – Miércoles 15</div>
-      <article class="service-card confirmed">
-        <div class="service-color"></div>
-        <div>
-          <strong>María García</strong>
-          <p>Limpieza profunda · Col. Roma Norte</p>
-          <small>09:00 · Confirmado</small>
+      <div class="section-title">Servicios Programados</div>
+
+      <!-- Estado de carga -->
+      <div v-if="cargando" class="py-8 text-center text-[#c85f10] font-bold animate-pulse">
+        Cargando agenda...
+      </div>
+
+      <!-- Lista dinámica de servicios -->
+      <template v-else>
+        <article 
+          v-for="item in serviciosAgenda" 
+          :key="item.id" 
+          :class="['service-card', getClassPorEstado(item.estado)]"
+        >
+          <div class="service-color"></div>
+          <div>
+            <strong>{{ item.cliente }}</strong>
+            <p>{{ item.servicio }} · Ubicación por confirmar</p>
+            <small>{{ item.hora }} · {{ item.estado }}</small>
+          </div>
+          <span class="service-price">{{ item.monto }}</span>
+        </article>
+
+        <!-- Mensaje si no hay servicios -->
+        <div v-if="serviciosAgenda.length === 0" class="py-8 text-center text-gray-500 font-medium">
+          No tienes servicios programados para hoy.
         </div>
-        <span class="service-price">MXN</span>
-      </article>
-      <article class="service-card progress">
-        <div class="service-color"></div>
-        <div>
-          <strong>Carlos Mendoza</strong>
-          <p>Plomería básica · Col. Condesa</p>
-          <small>12:30 · En progreso</small>
-        </div>
-        <span class="service-price">MXN</span>
-      </article>
-      <article class="service-card pending">
-        <div class="service-color"></div>
-        <div>
-          <strong>Ana Rodríguez</strong>
-          <p>Electricidad · Col. Polanco</p>
-          <small>15:00 · Pendiente</small>
-        </div>
-        <span class="service-price">MXN</span>
-      </article>
-      <article class="service-card confirmed">
-        <div class="service-color"></div>
-        <div>
-          <strong>Luis Hernández</strong>
-          <p>Jardinería · Col. Del Valle</p>
-          <small>17:30 · Confirmado</small>
-        </div>
-        <span class="service-price">MXN</span>
-      </article>
+      </template>
+
     </section>
   </main>
 </template>
@@ -196,6 +234,7 @@
   grid-template-columns: auto 1fr auto;
   gap: 1rem;
   align-items: center;
+  margin-bottom: 1rem;
 }
 
 .service-color {
@@ -220,6 +259,7 @@
   font-weight: 700;
 }
 
+/* Colores dinámicos basados en la función getClassPorEstado */
 .service-card.progress .service-color {
   background: #F2762E;
 }

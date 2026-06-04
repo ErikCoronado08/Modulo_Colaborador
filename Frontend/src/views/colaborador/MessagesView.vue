@@ -1,5 +1,25 @@
-
 <script setup>
+import { ref, onMounted } from 'vue'
+import axios from 'axios'
+
+const mensajesAPI = ref([])
+const cargando = ref(true)
+
+// Función para obtener los mensajes desde Laravel
+const cargarMensajes = async () => {
+  try {
+    const respuesta = await axios.get('http://127.0.0.1:8000/api/dashboard')
+    mensajesAPI.value = respuesta.data.mensajes || []
+  } catch (error) {
+    console.error("Error al cargar los mensajes:", error)
+  } finally {
+    cargando.value = false
+  }
+}
+
+onMounted(() => {
+  cargarMensajes()
+})
 </script>
 
 <template>
@@ -12,6 +32,8 @@
     </section>
 
     <section class="messages-grid">
+      
+      <!-- Panel Izquierdo: Lista de Conversaciones (Por ahora dejamos estos de ejemplo visual) -->
       <aside class="conversations-panel">
         <div class="panel-header">
           <h2>Conversaciones</h2>
@@ -22,9 +44,9 @@
           <div class="avatar orange">MA</div>
           <div>
             <strong>María García</strong>
-            <p>¡Gracias por el excelente servicio!</p>
+            <p>Último mensaje recibido...</p>
           </div>
-          <span class="conversation-time">10:30 AM</span>
+          <span class="conversation-time">Hoy</span>
         </div>
 
         <div class="conversation-item">
@@ -35,17 +57,9 @@
           </div>
           <span class="conversation-time">9:15 AM</span>
         </div>
-
-        <div class="conversation-item">
-          <div class="avatar amber">AN</div>
-          <div>
-            <strong>Ana Rodríguez</strong>
-            <p>Perfecto, te espero.</p>
-          </div>
-          <span class="conversation-time">Ayer</span>
-        </div>
       </aside>
 
+      <!-- Panel Derecho: Chat Activo -->
       <section class="chat-panel">
         <div class="chat-header">
           <div>
@@ -55,22 +69,33 @@
         </div>
 
         <div class="chat-messages">
-          <div class="message received">
-            <p>Hola, ¿ya estás en camino?</p>
-            <span>10:15 AM</span>
+          <!-- Mostrar mensaje de carga -->
+          <div v-if="cargando" class="text-center text-[#c85f10] text-sm font-bold py-4 animate-pulse">
+            Cargando historial de chat...
           </div>
-          <div class="message sent">
-            <p>¡Hola María! Sí, voy llegando en unos 10 minutos.</p>
-            <span>10:18 AM</span>
-          </div>
-          <div class="message received">
-            <p>Perfecto, te abro la puerta cuando llegues.</p>
-            <span>10:20 AM</span>
-          </div>
-          <div class="message sent">
-            <p>Listo, ya llegué al edificio.</p>
-            <span>10:28 AM</span>
-          </div>
+          
+          <!-- Lista dinámica de mensajes desde MongoDB -->
+          <template v-else>
+            <!-- Mensaje de prueba simulado para dar contexto a la respuesta de Eduardo -->
+            <div class="message received">
+              <p>Hola Eduardo, ¿ya estás en camino?</p>
+              <span>10:15 AM</span>
+            </div>
+
+            <!-- Aquí iteramos los mensajes reales que vienen de tu Base de Datos -->
+            <div 
+              v-for="msg in mensajesAPI" 
+              :key="msg._id" 
+              :class="['message', msg.tipo === 'enviado' ? 'sent' : 'received']"
+            >
+              <p>{{ msg.contenido }}</p>
+              <span>{{ msg.hora }}</span>
+            </div>
+            
+            <div v-if="mensajesAPI.length === 0" class="text-center text-gray-400 text-sm mt-4">
+              No hay mensajes en esta conversación.
+            </div>
+          </template>
         </div>
 
         <div class="chat-input">
@@ -180,17 +205,8 @@
   font-weight: 700;
 }
 
-.avatar.orange {
-  background: #F2762E;
-}
-
-.avatar.green {
-  background: #22c55e;
-}
-
-.avatar.amber {
-  background: #F28729;
-}
+.avatar.orange { background: #F2762E; }
+.avatar.green { background: #22c55e; }
 
 .conversation-item strong {
   display: block;
@@ -286,7 +302,6 @@
 </style>
 
 <style scoped>
-/* Force readable dark text and solid card backgrounds for this view */
 .page { color: #2b2118 !important; }
 .conversations-panel, .chat-panel, .conversation-item, .chat-header, .panel-header { color: #2b2118 !important; }
 .conversation-item strong, .conversation-item p, .conversation-time, .panel-header h2 { color: #5a4739 !important; }

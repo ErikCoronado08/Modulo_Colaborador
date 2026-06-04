@@ -1,133 +1,193 @@
-
 <script setup>
+import { ref, onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router' // Importante: Necesitamos el router
+import axios from 'axios'
+
+const router = useRouter() // Inicializamos el router
+const perfil = ref({})
+const servicios = ref([])
+const transacciones = ref([])
+const cargando = ref(true)
+
+// Llama a la API de Laravel
+const cargarDashboard = async () => {
+  try {
+    const respuesta = await axios.get('http://127.0.0.1:8000/api/dashboard')
+    
+    // 1. Asignamos los datos
+    perfil.value = respuesta.data.perfil
+    servicios.value = respuesta.data.servicios
+    transacciones.value = respuesta.data.transacciones
+
+    // 2. LÓGICA DE SEGURIDAD:
+    // Si el estado del perfil es 'pendiente', impedimos el acceso y mandamos a espera
+    if (perfil.value.estado === 'pendiente') {
+      router.push({ name: 'espera-aprobacion' })
+    }
+
+  } catch (error) {
+    console.error("Error al cargar el panel de control:", error)
+  } finally {
+    cargando.value = false
+  }
+}
+
+onMounted(() => {
+  cargarDashboard()
+})
+
+// === CÁLCULOS DINÁMICOS (Se mantienen igual) ===
+const primerNombre = computed(() => {
+  if (!perfil.value.nombre_completo) return ''
+  return perfil.value.nombre_completo.split(' ')[0]
+})
+
+const serviciosPendientes = computed(() => {
+  return servicios.value.filter(s => s.estatus?.toLowerCase() === 'pendiente').length
+})
+
+const gananciasTotales = computed(() => {
+  const total = transacciones.value.reduce((acc, tx) => acc + (tx.monto || 0), 0)
+  return `$${total.toLocaleString('en-US', { minimumFractionDigits: 2 })} MXN`
+})
 </script>
 
 <template>
   <main class="page home-page">
-    <section class="hero-panel">
-      <div class="hero-left">
-        <p class="small-label">Buenos días, Eduardo</p>
-        <h1>Tu panel de control</h1>
-        <p class="hero-copy">Tienes 4 servicios programados para hoy. Controla tu agenda y tus ganancias desde un solo lugar.</p>
-      </div>
+    
+    <!-- Animación de carga mientras esperamos a MongoDB -->
+    <div v-if="cargando" class="py-16 text-center text-[#c85f10] font-bold text-xl animate-pulse">
+      Cargando tu panel de control...
+    </div>
 
-      <div class="hero-right">
-        <div class="hero-pill">
-          <div>
-            <span>Racha activa</span>
-            <strong>12 días</strong>
+    <!-- Contenido principal cuando los datos están listos -->
+    <template v-else>
+      <section class="hero-panel">
+        <div class="hero-left">
+          <p class="small-label">Buenos días, {{ primerNombre }}</p>
+          <h1>Tu panel de control</h1>
+          <p class="hero-copy">Tienes {{ serviciosPendientes }} servicios programados para hoy. Controla tu agenda y tus ganancias desde un solo lugar.</p>
+        </div>
+
+        <div class="hero-right">
+          <div class="hero-pill">
+            <div>
+              <span>Racha activa</span>
+              <strong>{{ perfil.racha_dias }} días</strong>
+            </div>
+            <p>Mantén tu disponibilidad para continuar.</p>
           </div>
-          <p>Mantén tu disponibilidad para continuar.</p>
-        </div>
-        <div class="hero-pill secondary">
-          <span>Posición</span>
-          <strong>Top 5%</strong>
-        </div>
-        <div class="hero-pill secondary">
-          <span>Nivel</span>
-          <strong>Pro</strong>
-        </div>
-        <div class="hero-pill secondary">
-          <span>Meta mensual</span>
-          <strong>75%</strong>
-        </div>
-        <button class="button primary">Iniciar servicio</button>
-      </div>
-    </section>
-
-    <section class="dashboard-overview">
-      <div class="overview-card earnings-card">
-        <div class="earnings-head">
-          <div>
-            <p class="small-label">Mis Ganancias</p>
-            <strong>Resumen financiero</strong>
+          <div class="hero-pill secondary">
+            <span>Posición</span>
+            <strong>Top 5%</strong>
           </div>
-          <button class="ghost-button">Ver detalles</button>
-        </div>
-
-        <div class="main-earnings">
-          <div>
-            <p>Ganancias de hoy</p>
-            <strong>$1,250 MXN</strong>
+          <div class="hero-pill secondary">
+            <span>Nivel</span>
+            <strong>{{ perfil.nivel }}</strong>
           </div>
-          <span class="chip positive">+12.5%</span>
-        </div>
-
-        <div class="earnings-preview">
-          <article>
-            <span>Esta semana</span>
-            <strong>$8,450</strong>
-            <small>+8.3%</small>
-          </article>
-          <article>
-            <span>Promedio/día</span>
-            <strong>$1,207</strong>
-            <small>Últimos 7 días</small>
-          </article>
-          <article>
-            <span>Proyección</span>
-            <strong>$36,335</strong>
-            <small>este mes</small>
-          </article>
-        </div>
-
-        <div class="progress-bar">
-          <span style="width: 75%"></span>
-        </div>
-        <p class="progress-label">75% completado de la meta mensual</p>
-      </div>
-
-      <aside class="overview-card summary-card">
-        <div class="summary-head">
-          <div>
-            <p class="small-label">Ganancias Semanales</p>
-            <strong>Últimos 7 días</strong>
+          <div class="hero-pill secondary">
+            <span>Meta mensual</span>
+            <strong>75%</strong>
           </div>
-          <button class="ghost-button">Ver más</button>
+          <button class="button primary">Iniciar servicio</button>
         </div>
-        <div class="summary-top">
-          <div>
-            <strong>$9,450</strong>
-            <span>Total semana</span>
-          </div>
-          <div>
-            <strong>32</strong>
-            <span>Servicios</span>
-          </div>
-        </div>
-        <div class="chart-placeholder">
-          <span>Gráfica</span>
-        </div>
-        <div class="trend-chip positive">+18.5%</div>
-      </aside>
-    </section>
+      </section>
 
-    <section class="metrics-row">
-      <article class="metric-card">
-        <div class="metric-icon icon-1">✓</div>
-        <p>Servicios completados</p>
-        <strong>156</strong>
-        <span class="metric-note positive">+12 esta semana</span>
-      </article>
-      <article class="metric-card">
-        <div class="metric-icon icon-2">★</div>
-        <p>Calificación promedio</p>
-        <strong>4.9</strong>
-        <span class="metric-note positive">+0.2 vs mes anterior</span>
-      </article>
-      <article class="metric-card">
-        <div class="metric-icon icon-3">⏱</div>
-        <p>Tiempo de respuesta</p>
-        <strong>15 min</strong>
-        <span class="metric-note positive">-5 min mejora</span>
-      </article>
-      <article class="metric-card">
-        <div class="metric-icon icon-4">👥</div>
-        <p>Clientes recurrentes</p>
-        <strong>42</strong>
-        <span class="metric-note positive">+8 este mes</span>
-      </article>
-    </section>
+      <section class="dashboard-overview">
+        <div class="overview-card earnings-card">
+          <div class="earnings-head">
+            <div>
+              <p class="small-label">Mis Ganancias</p>
+              <strong>Resumen financiero</strong>
+            </div>
+            <button class="ghost-button">Ver detalles</button>
+          </div>
+
+          <div class="main-earnings">
+            <div>
+              <p>Ganancias generadas</p>
+              <strong>{{ gananciasTotales }}</strong>
+            </div>
+            <span class="chip positive">+12.5%</span>
+          </div>
+
+          <div class="earnings-preview">
+            <article>
+              <span>Esta semana</span>
+              <strong>$8,450</strong>
+              <small>+8.3%</small>
+            </article>
+            <article>
+              <span>Promedio/día</span>
+              <strong>$1,207</strong>
+              <small>Últimos 7 días</small>
+            </article>
+            <article>
+              <span>Proyección</span>
+              <strong>$36,335</strong>
+              <small>este mes</small>
+            </article>
+          </div>
+
+          <div class="progress-bar">
+            <span style="width: 75%"></span>
+          </div>
+          <p class="progress-label">75% completado de la meta mensual</p>
+        </div>
+
+        <aside class="overview-card summary-card">
+          <div class="summary-head">
+            <div>
+              <p class="small-label">Ganancias Semanales</p>
+              <strong>Últimos 7 días</strong>
+            </div>
+            <button class="ghost-button">Ver más</button>
+          </div>
+          <div class="summary-top">
+            <div>
+              <strong>{{ gananciasTotales }}</strong>
+              <span>Total semana</span>
+            </div>
+            <div>
+              <strong>{{ servicios.length }}</strong>
+              <span>Servicios totales</span>
+            </div>
+          </div>
+          <div class="chart-placeholder">
+            <span>Gráfica</span>
+          </div>
+          <div class="trend-chip positive">+18.5%</div>
+        </aside>
+      </section>
+
+      <section class="metrics-row">
+        <article class="metric-card">
+          <div class="metric-icon icon-1">✓</div>
+          <p>Servicios completados</p>
+          <!-- Esto se puede volver un conteo de servicios completados después -->
+          <strong>156</strong>
+          <span class="metric-note positive">+12 esta semana</span>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon icon-2">★</div>
+          <p>Calificación promedio</p>
+          <strong>{{ perfil.calificacion }}</strong>
+          <span class="metric-note positive">+0.2 vs mes anterior</span>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon icon-3">⏱</div>
+          <p>Tiempo de respuesta</p>
+          <strong>15 min</strong>
+          <span class="metric-note positive">-5 min mejora</span>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon icon-4">👥</div>
+          <p>Clientes recurrentes</p>
+          <strong>42</strong>
+          <span class="metric-note positive">+8 este mes</span>
+        </article>
+      </section>
+    </template>
   </main>
 </template>
 

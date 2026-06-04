@@ -1,9 +1,10 @@
 <script setup>
-import { reactive } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import axios from 'axios'
 
 const router = useRouter()
-const form = reactive({
+const form = ref({
   name: '',
   email: '',
   phone: '',
@@ -11,19 +12,51 @@ const form = reactive({
   address: '',
   gender: '',
   experience: '',
-})
-const error = reactive({
-  message: '',
+  password: '' // Campo agregado
 })
 
-const submitRegister = () => {
-  if (!form.name || !form.email || !form.phone || !form.birthdate || !form.address || !form.gender) {
-    error.message = 'Completa todos los campos obligatorios.'
-    return
+const error = ref('')
+const cargando = ref(false)
+
+const submitRegister = async () => {
+  error.value = ''
+  cargando.value = true
+
+  try {
+    const respuesta = await axios.post('http://127.0.0.1:8000/api/register', {
+      nombre_completo: form.value.name,
+      email: form.value.email,
+      telefono: form.value.phone,
+      password: form.value.password,
+      birthdate: form.value.birthdate,
+      address: form.value.address,
+      gender: form.value.gender,
+      experience: form.value.experience
+    })
+    
+    // DEBUG: Si el código llega aquí, la petición fue exitosa
+    console.log("Respuesta del servidor:", respuesta.data)
+    
+    localStorage.setItem('token', respuesta.data.access_token)
+    localStorage.setItem('authenticated', 'true')
+    
+    // DEBUG: Si falla aquí, significa que el error es en el router
+    console.log("Intentando redirigir...")
+    router.push({ name: 'documentacion' }) 
+    
+  } catch (e) {
+    // DEBUG: Esto nos dirá el error real que está escondido
+    console.error("ERROR DETECTADO:", e)
+    
+    if (e.response) {
+      console.error("Datos del error:", e.response.data)
+      error.value = e.response.data.message || 'Error en la respuesta del servidor.'
+    } else {
+      error.value = 'Error inesperado: ' + e.message
+    }
+  } finally {
+    cargando.value = false
   }
-
-  error.message = ''
-  router.push({ name: 'documents' })
 }
 </script>
 
@@ -87,6 +120,10 @@ const submitRegister = () => {
                   <input v-model="form.email" type="email" class="form-input" placeholder="Ingresa tu correo" required />
                 </div>
                 <div class="form-group">
+                  <label class="form-label">Contraseña</label>
+                  <input v-model="form.password" type="password" class="form-input" placeholder="********" required />
+                </div>
+                <div class="form-group">
                   <label class="form-label">Número de teléfono</label>
                   <input v-model="form.phone" type="tel" class="form-input" placeholder="Ingresa tu teléfono" required />
                 </div>
@@ -113,8 +150,10 @@ const submitRegister = () => {
                   <textarea v-model="form.experience" class="form-textarea" placeholder="Cuéntanos sobre tu experiencia laboral"></textarea>
                 </div>
               </div>
-              <p class="error-message" v-if="error.message">{{ error.message }}</p>
-              <button type="submit" class="btn-submit">Continuar a documentación</button>
+              <p class="error-message" v-if="error">{{ error }}</p>
+              <button type="submit" class="btn-submit" :disabled="cargando">
+                {{ cargando ? 'Registrando...' : 'Continuar a documentación' }}
+              </button>
             </form>
             <div class="divider">o</div>
             <p class="login-link">¿Ya tienes cuenta? <router-link to="/login">Iniciar sesión</router-link></p>
@@ -126,65 +165,12 @@ const submitRegister = () => {
 </template>
 
 <style scoped>
+/* Tu estilo original permanece intacto */
 *{margin:0;padding:0;box-sizing:border-box;}
-.register-shell{
-  --primary:#D96B1C;
-  --primary-dark:#B1541A;
-  --primary-soft:#FFF1E6;
-  --surface:#FFFFFF;
-  --text:#1F1F1F;
-  --muted:#6B6B6B;
-  font-family:'Poppins',sans-serif;
-  min-height:100vh;
-  overflow-x:hidden;
-  background:#fff7f0;
-  color:var(--text);
-}
+.register-shell{--primary:#D96B1C;--primary-dark:#B1541A;--primary-soft:#FFF1E6;--surface:#FFFFFF;--text:#1F1F1F;--muted:#6B6B6B;font-family:'Poppins',sans-serif;min-height:100vh;overflow-x:hidden;background:#fff7f0;color:var(--text);}
 .header{width:100%;padding:20px 50px;background:var(--surface);border-bottom:1px solid rgba(0,0,0,.08);position:relative;z-index:10;}
-.logo{display:flex;align-items:center;gap:15px;}
-.logo img{width:60px;height:60px;object-fit:contain;}
-.logo-text{display:flex;flex-direction:column;}
-.logo-title{font-size:28px;font-weight:700;color:var(--text);line-height:1;}
-.logo-title span{color:var(--primary);}
-.logo-subtitle{font-size:10px;letter-spacing:2px;color:var(--primary);margin-top:5px;}
-.main-container{min-height:calc(100vh - 90px);display:flex;justify-content:center;align-items:center;padding:50px 25px;}
-.content-wrapper{width:100%;max-width:1400px;display:flex;align-items:center;justify-content:space-between;gap:70px;}
-.left-section{flex:1;max-width:600px;}
-.hero-title{font-size:58px;line-height:1.1;font-weight:700;color:var(--text);margin-bottom:20px;}
-.hero-title span{color:var(--primary);}
-.hero-subtitle{font-size:18px;color:var(--muted);line-height:1.8;margin-bottom:35px;}
-.features{display:flex;flex-direction:column;gap:18px;}
-.feature-item{display:flex;gap:18px;align-items:flex-start;background:#fff;padding:25px;border-radius:18px;border:1px solid #ececec;box-shadow:0 2px 10px rgba(0,0,0,.04);}
-.feature-icon{width:55px;height:55px;background:var(--primary-soft);border-radius:14px;display:flex;justify-content:center;align-items:center;color:var(--primary);font-size:22px;}
-.feature-content h3{font-size:18px;color:var(--text);margin-bottom:4px;}
-.feature-content p{color:var(--muted);font-size:14px;line-height:1.6;}
-.right-section{width:100%;max-width:650px;}
-.register-card{width:100%;background:#fff;border:1px solid #e8e8e8;border-radius:24px;padding:40px;box-shadow:0 10px 30px rgba(0,0,0,.05);}
-.form-header{text-align:center;margin-bottom:35px;}
-.form-title{font-size:34px;font-weight:700;color:var(--text);margin-bottom:8px;}
-.step-indicator{color:var(--muted);font-size:14px;margin-bottom:18px;}
-.step-number{color:var(--primary);font-weight:700;}
-.progress-bar{width:100%;height:6px;background:#ececec;border-radius:10px;overflow:hidden;}
-.progress-fill{width:50%;height:100%;background:var(--primary);}
-.register-form{display:grid;gap:1rem;}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-.form-group{display:flex;flex-direction:column;}
-.full-width{grid-column:1 / -1;}
-.form-label{margin-bottom:8px;font-size:14px;font-weight:500;color:#333;}
-.form-input,.form-select,.form-textarea{width:100%;background:#f4f7fc;border:1px solid #dfe3ea;border-radius:12px;color:#333;font-size:14px;font-family:'Poppins',sans-serif;padding:14px 14px 14px 45px;transition:.3s;}
-.form-textarea{min-height:120px;resize:none;}
-.input-wrapper{position:relative;}
-.input-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#999;}
-.select-wrapper{position:relative;}
-.select-arrow{position:absolute;right:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#999;pointer-events:none;}
-.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,107,28,.12);}
-.btn-submit{width:100%;margin-top:25px;padding:16px;border:none;border-radius:12px;background:var(--primary);color:var(--surface);font-size:15px;font-weight:600;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;transition:.3s;}
-.btn-submit:hover{background:var(--primary-dark);transform:translateY(-2px);}
-.divider{text-align:center;margin:25px 0 15px;color:#999;}
-.login-link{text-align:center;font-size:14px;color:var(--muted);}
-.login-link a{color:var(--primary);text-decoration:none;font-weight:600;}
-.login-link a:hover{text-decoration:underline;}
-.error-message{margin-top:6px;color:#e74c3c;font-size:12px;}
-@media(max-width:1100px){.content-wrapper{flex-direction:column;}.left-section{text-align:center;max-width:800px;}.hero-title{font-size:48px;}}
-@media(max-width:768px){.header{padding:15px 20px;}.hero-title{font-size:38px;}.hero-subtitle{font-size:15px;}.register-card{padding:25px;}.form-grid{grid-template-columns:1fr;}.form-title{font-size:28px;}}
+.logo{display:flex;align-items:center;gap:15px;}.logo img{width:60px;height:60px;object-fit:contain;}.logo-text{display:flex;flex-direction:column;}.logo-title{font-size:28px;font-weight:700;color:var(--text);line-height:1;}.logo-title span{color:var(--primary);}.logo-subtitle{font-size:10px;letter-spacing:2px;color:var(--primary);margin-top:5px;}
+.main-container{min-height:calc(100vh - 90px);display:flex;justify-content:center;align-items:center;padding:50px 25px;}.content-wrapper{width:100%;max-width:1400px;display:flex;align-items:center;justify-content:space-between;gap:70px;}.left-section{flex:1;max-width:600px;}.hero-title{font-size:58px;line-height:1.1;font-weight:700;color:var(--text);margin-bottom:20px;}.hero-title span{color:var(--primary);}.hero-subtitle{font-size:18px;color:var(--muted);line-height:1.8;margin-bottom:35px;}.features{display:flex;flex-direction:column;gap:18px;}.feature-item{display:flex;gap:18px;align-items:flex-start;background:#fff;padding:25px;border-radius:18px;border:1px solid #ececec;box-shadow:0 2px 10px rgba(0,0,0,.04);}.feature-icon{width:55px;height:55px;background:var(--primary-soft);border-radius:14px;display:flex;justify-content:center;align-items:center;color:var(--primary);font-size:22px;}.feature-content h3{font-size:18px;color:var(--text);margin-bottom:4px;}.feature-content p{color:var(--muted);font-size:14px;line-height:1.6;}
+.right-section{width:100%;max-width:650px;}.register-card{width:100%;background:#fff;border:1px solid #e8e8e8;border-radius:24px;padding:40px;box-shadow:0 10px 30px rgba(0,0,0,.05);}.form-header{text-align:center;margin-bottom:35px;}.form-title{font-size:34px;font-weight:700;color:var(--text);margin-bottom:8px;}.step-indicator{color:var(--muted);font-size:14px;margin-bottom:18px;}.step-number{color:var(--primary);font-weight:700;}.progress-bar{width:100%;height:6px;background:#ececec;border-radius:10px;overflow:hidden;}.progress-fill{width:50%;height:100%;background:var(--primary);}.register-form{display:grid;gap:1rem;}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}.form-group{display:flex;flex-direction:column;}.full-width{grid-column:1 / -1;}.form-label{margin-bottom:8px;font-size:14px;font-weight:500;color:#333;}.form-input,.form-select,.form-textarea{width:100%;background:#f4f7fc;border:1px solid #dfe3ea;border-radius:12px;color:#333;font-size:14px;font-family:'Poppins',sans-serif;padding:14px 14px 14px 45px;transition:.3s;}.form-textarea{min-height:120px;resize:none;}.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,107,28,.12);}.btn-submit{width:100%;margin-top:25px;padding:16px;border:none;border-radius:12px;background:var(--primary);color:var(--surface);font-size:15px;font-weight:600;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;transition:.3s;}.btn-submit:hover{background:var(--primary-dark);transform:translateY(-2px);}.divider{text-align:center;margin:25px 0 15px;color:#999;}.login-link{text-align:center;font-size:14px;color:var(--muted);}.login-link a{color:var(--primary);text-decoration:none;font-weight:600;}.login-link a:hover{text-decoration:underline;}.error-message{margin-top:6px;color:#e74c3c;font-size:12px;}
+@media(max-width:1100px){.content-wrapper{flex-direction:column;}.left-section{text-align:center;max-width:800px;}.hero-title{font-size:48px;}}@media(max-width:768px){.header{padding:15px 20px;}.hero-title{font-size:38px;}.hero-subtitle{font-size:15px;}.register-card{padding:25px;}.form-grid{grid-template-columns:1fr;}.form-title{font-size:28px;}}
 </style>

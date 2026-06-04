@@ -17,8 +17,9 @@ const handleFileChange = (event, name) => {
 }
 
 const submitDocuments = () => {
-  localStorage.setItem('authenticated', 'true')
-  router.push({ name: 'home' })
+  // Simulación del envío de documentos
+  // En lugar de ir al 'home', redirigimos a la pantalla de espera
+  router.push({ name: 'espera-aprobacion' })
 }
 </script>
 

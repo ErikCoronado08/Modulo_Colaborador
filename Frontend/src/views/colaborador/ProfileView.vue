@@ -1,5 +1,25 @@
-
 <script setup>
+import { ref, onMounted } from 'vue'
+import axios from 'axios'
+
+const perfil = ref({})
+const cargando = ref(true)
+
+// Función para obtener los datos del perfil desde Laravel
+const cargarPerfil = async () => {
+  try {
+    const respuesta = await axios.get('http://127.0.0.1:8000/api/dashboard')
+    perfil.value = respuesta.data.perfil || {}
+  } catch (error) {
+    console.error("Error al cargar el perfil:", error)
+  } finally {
+    cargando.value = false
+  }
+}
+
+onMounted(() => {
+  cargarPerfil()
+})
 </script>
 
 <template>
@@ -11,93 +31,92 @@
       </div>
     </section>
 
-    <section class="profile-card">
-      <div class="profile-main">
-        <div class="profile-avatar">ED</div>
-        <div>
-          <div class="profile-name">
-            <h2>Eduardo Martínez</h2>
-            <div class="badges">
-              <span class="badge verified">Verificado</span>
-              <span class="badge pro">Pro</span>
+    <div v-if="cargando" class="py-12 text-center text-[#c85f10] font-bold animate-pulse text-lg">
+      Cargando información del perfil...
+    </div>
+
+    <template v-else>
+      <section class="profile-card">
+        <div class="profile-main">
+          <div class="profile-avatar">{{ perfil.nombre_completo ? perfil.nombre_completo.charAt(0) : 'U' }}</div>
+          <div>
+            <div class="profile-name">
+              <h2>{{ perfil.nombre_completo }}</h2>
+              <div class="badges">
+                <span v-if="perfil.estado === 'Activo'" class="badge verified">Verificado</span>
+                <span class="badge pro">{{ perfil.nivel }}</span>
+              </div>
+            </div>
+            <p class="profile-meta">Ciudad de México · Miembro desde Enero 2023</p>
+            <p class="profile-meta">{{ perfil.email }} · {{ perfil.telefono }}</p>
+            <div class="profile-tags">
+              <span>Mejor del mes</span>
+              <span>Respuesta rápida</span>
+              <span>Favorito de clientes</span>
             </div>
           </div>
-          <p class="profile-meta">Ciudad de México · Miembro desde Enero 2023</p>
-          <p class="profile-meta">eduardo.martinez@email.com · +52 55 1234 5678</p>
-          <div class="profile-tags">
-            <span>Mejor del mes</span>
-            <span>Respuesta rápida</span>
-            <span>Favorito de clientes</span>
+        </div>
+        <div class="profile-score">
+          <div class="score-value">{{ perfil.calificacion }}/5</div>
+          <p>156 reseñas</p>
+        </div>
+      </section>
+
+      <section class="profile-panel">
+        <div class="panel-block">
+          <h3>Especialidades</h3>
+          <div class="chip-list">
+            <span v-for="(especialidad, index) in perfil.especialidades" :key="index">
+              {{ especialidad }}
+            </span>
+            <span v-if="!perfil.especialidades || perfil.especialidades.length === 0" class="text-gray-400">
+              Sin especialidades registradas
+            </span>
           </div>
         </div>
-      </div>
-      <div class="profile-score">
-        <div class="score-value">4.9/5</div>
-        <p>156 reseñas</p>
-      </div>
-    </section>
 
-    <section class="profile-panel">
-      <div class="panel-block">
-        <h3>Especialidades</h3>
-        <div class="chip-list">
-          <span>Limpieza</span>
-          <span>Plomería</span>
-          <span>Electricidad</span>
-          <span>Jardinería</span>
-          <span>Pintura</span>
+        <div class="panel-block">
+          <h3>Sobre mí</h3>
+          <p class="about-text">
+            Profesional con más de 5 años de experiencia brindando servicios de alta calidad. 
+            Comprometido con la puntualidad y la satisfacción total del cliente en cada trabajo realizado.
+          </p>
         </div>
-        <div class="chip-list active">
-          <span>Limpieza profunda</span>
-          <span>Limpieza de oficinas</span>
-          <span>Plomería básica</span>
-          <span>Instalaciones eléctricas</span>
+
+        <div class="panel-block">
+          <div class="block-header">
+            <h3>Disponibilidad y Tarifas</h3>
+            <button class="edit-btn">Editar</button>
+          </div>
+          
+          <div class="schedule-list">
+            <label><input type="checkbox" checked disabled> Lunes a Viernes (09:00 - 18:00)</label>
+            <label><input type="checkbox" checked disabled> Sábados (09:00 - 14:00)</label>
+            <label><input type="checkbox" disabled> Domingos</label>
+            <label><input type="checkbox" checked disabled> Urgencias 24/7</label>
+          </div>
+
+          <div class="rates-row mt-4">
+            <div>
+              <label class="small-label">Tarifa base por hora</label>
+              <div class="rate-input">
+                <span>$</span>
+                <input type="text" value="350" readonly>
+                <span>MXN</span>
+              </div>
+            </div>
+            <div>
+              <label class="small-label">Costo mínimo de visita</label>
+              <div class="rate-input">
+                <span>$</span>
+                <input type="text" value="200" readonly>
+                <span>MXN</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="panel-block">
-        <h3>Horarios de trabajo</h3>
-        <div class="schedule-list">
-          <div><label><input type="checkbox" checked /> Lunes</label><span>08:00 - 18:00</span></div>
-          <div><label><input type="checkbox" checked /> Martes</label><span>08:00 - 18:00</span></div>
-          <div><label><input type="checkbox" checked /> Miércoles</label><span>08:00 - 18:00</span></div>
-          <div><label><input type="checkbox" checked /> Jueves</label><span>08:00 - 18:00</span></div>
-          <div><label><input type="checkbox" checked /> Viernes</label><span>08:00 - 18:00</span></div>
-          <div><label><input type="checkbox" checked /> Sábado</label><span>09:00 - 14:00</span></div>
-          <div><label><input type="checkbox" /> Domingo</label><span>No disponible</span></div>
-        </div>
-      </div>
-      <div class="panel-block">
-        <h3>Zona de cobertura</h3>
-        <div class="chip-list coverage">
-          <span>Col. Roma Norte</span>
-          <span>Col. Condesa</span>
-          <span>Col. Polanco</span>
-          <span>Col. Del Valle</span>
-          <span>Col. Nápoles</span>
-        </div>
-      </div>
-      <div class="panel-block rates-block">
-        <h3>Tarifas personalizadas</h3>
-        <div class="rates-row">
-          <label>
-            Tarifa por hora
-            <div class="rate-input"><span>$</span><input type="text" value="150" /></div>
-            <small>MXN/hr</small>
-          </label>
-          <label>
-            Tarifa mínima
-            <div class="rate-input"><span>$</span><input type="text" value="250" /></div>
-            <small>MXN</small>
-          </label>
-        </div>
-        <label class="full-width">
-          Servicios con tarifas especiales
-          <select>
-            <option>Seleccionar servicio</option>
-          </select>
-        </label>
-      </div>
-    </section>
+      </section>
+    </template>
   </main>
 </template>
 
@@ -107,128 +126,158 @@
   gap: 1.5rem;
   background: #fff7f0;
   padding: 1.5rem;
+  color: #2b2118;
 }
 
 .page-header {
-  padding: 1.2rem 1.4rem;
-  border-radius: 1.8rem;
   background: #fff;
   border: 1px solid rgba(232, 215, 198, 0.6);
+  border-radius: 1.75rem;
+  padding: 1.5rem 1.75rem;
   box-shadow: 0 20px 45px rgba(45, 28, 17, 0.05);
 }
 
 .page-header h1 {
-  margin: 0;
+  margin: 0.35rem 0 0;
   font-size: 2rem;
   color: #2b2118;
 }
 
 .small-label {
+  margin: 0;
+  color: #c85f10;
+  font-size: 0.85rem;
   text-transform: uppercase;
-  color: #f4c9a1;
-  letter-spacing: 0.12em;
-  font-size: 0.75rem;
-  margin-bottom: 0.5rem;
+  letter-spacing: 0.08em;
 }
 
-.profile-card,
-.profile-panel {
+.profile-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
   background: #fff;
-  border: 1px solid rgba(232, 215, 198, 0.65);
+  border: 1px solid rgba(232, 215, 198, 0.6);
   border-radius: 1.75rem;
-  padding: 1.5rem;
-  display: grid;
-  gap: 1.5rem;
-  box-shadow: 0 24px 54px rgba(45, 28, 17, 0.05);
+  padding: 2rem;
+  box-shadow: 0 20px 45px rgba(45, 28, 17, 0.05);
 }
 
 .profile-main {
   display: flex;
   gap: 1.5rem;
   align-items: center;
-  flex-wrap: wrap;
 }
 
 .profile-avatar {
-  width: 96px;
-  height: 96px;
-  border-radius: 999px;
+  width: 90px;
+  height: 90px;
+  border-radius: 1.5rem;
+  background: #f28729;
+  color: white;
   display: grid;
   place-items: center;
-  font-size: 1.75rem;
+  font-size: 2.5rem;
   font-weight: 700;
-  background: #F28729;
-  color: #fff;
+  box-shadow: 0 10px 25px rgba(242, 135, 41, 0.3);
 }
 
 .profile-name {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
 }
 
 .profile-name h2 {
   margin: 0;
-  color: #732D14;
+  font-size: 1.75rem;
+  color: #2b2118;
 }
 
 .badges {
   display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .badge {
+  padding: 0.35rem 0.85rem;
   border-radius: 999px;
-  padding: 0.45rem 0.85rem;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .badge.verified {
-  background: #f5efe8;
-  color: #2b2118;
+  background: #dcfce7;
+  color: #16a34a;
 }
 
 .badge.pro {
-  background: #f2762e;
-  color: white;
+  background: #2b2118;
+  color: #fff;
 }
 
 .profile-meta {
-  margin: 0.35rem 0 0;
-  color: #7B6A5E;
+  margin: 0 0 0.35rem;
+  color: #732D14;
+  font-size: 0.95rem;
 }
 
 .profile-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  margin-top: 0.85rem;
 }
 
 .profile-tags span {
-  background: #fff6f0;
-  color: #732d14;
-  padding: 0.75rem 1rem;
-  border-radius: 999px;
-  font-size: 0.95rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #fff4e6;
+  color: #c85f10;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .profile-score {
-  align-self: center;
-  text-align: right;
+  text-align: center;
+  padding: 1.5rem 2.5rem;
+  border-radius: 1.25rem;
+  background: #fff7f0;
+  border: 1px solid rgba(232, 215, 198, 0.5);
 }
 
 .score-value {
-  font-size: 2rem;
-  font-weight: 700;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #2b2118;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.profile-score p {
+  margin: 0;
   color: #732D14;
+  font-weight: 600;
+}
+
+.profile-panel {
+  background: #fff;
+  border: 1px solid rgba(232, 215, 198, 0.6);
+  border-radius: 1.75rem;
+  padding: 2rem;
+  box-shadow: 0 20px 45px rgba(45, 28, 17, 0.05);
+  display: grid;
+  gap: 2.5rem;
 }
 
 .panel-block h3 {
-  margin: 0 0 0.75rem;
-  color: #59130C;
+  margin: 0 0 1rem;
+  color: #2b2118;
+  font-size: 1.25rem;
 }
 
 .chip-list {
@@ -238,28 +287,45 @@
 }
 
 .chip-list span {
-  background: #fff2e6;
-  color: #732D14;
+  padding: 0.6rem 1.25rem;
   border-radius: 999px;
-  padding: 0.75rem 1rem;
-  font-size: 0.95rem;
+  border: 1px solid rgba(242, 114, 46, 0.3);
+  color: #c85f10;
+  font-weight: 600;
+  background: #fffcf9;
 }
 
-.chip-list.active span {
-  background: #F28729;
-  color: white;
+.about-text {
+  margin: 0;
+  line-height: 1.7;
+  color: #5a4739;
+}
+
+.block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.edit-btn {
+  background: transparent;
+  border: none;
+  color: #c85f10;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+}
+
+.edit-btn:hover {
+  text-decoration: underline;
 }
 
 .schedule-list {
   display: grid;
-  gap: 0.75rem;
-}
-
-.schedule-list div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 1.25rem;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  padding: 1.5rem 1.25rem;
   border-radius: 1.25rem;
   border: 1px solid rgba(242, 114, 46, 0.14);
   background: #fff3e8;
@@ -301,36 +367,7 @@
   font-weight: 700;
 }
 
-.full-width {
-  display: grid;
-  gap: 0.5rem;
+.mt-4 {
+  margin-top: 1rem;
 }
-
-.full-width select {
-  width: 100%;
-  padding: 0.95rem 1rem;
-  border-radius: 999px;
-  border: 1px solid rgba(242, 114, 46, 0.24);
-  background: #fff4e6;
-  color: #732D14;
-}
-
-@media (max-width: 900px) {
-  .profile-main {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .profile-score {
-    text-align: left;
-  }
-}
-</style>
-
-<style scoped>
-/* Ensure profile view uses dark readable text */
-.page { color: #2b2118 !important; }
-.profile-card, .profile-panel { background: #fff !important; border-color: rgba(232,215,198,0.65) !important; }
-.profile-card strong, .profile-card p, .profile-card .profile-meta, .profile-panel h3 { color: #2b2118 !important; }
-.badge.verified { background: #f5efe8 !important; color: #2b2118 !important; }
 </style>

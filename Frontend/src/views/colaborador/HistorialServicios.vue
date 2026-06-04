@@ -108,8 +108,13 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100">
-            <tr v-for="fila in filteredServicios" :key="fila.folio" class="hover:bg-gray-50/50 transition-colors">
-              
+            <tr v-if="cargando">
+              <td colspan="5" class="py-12 text-center text-[#bd4a18] font-bold text-[13px] animate-pulse">
+                Cargando servicios...
+              </td>
+            </tr>
+
+            <tr v-else v-for="fila in filteredServicios" :key="fila.folio" class="hover:bg-gray-50/50 transition-colors">
               <td class="px-6 py-4">
                 <div class="flex items-center gap-3">
                   <img :src="`https://ui-avatars.com/api/?name=${fila.cliente.replace(' ', '+')}&background=random`" class="w-10 h-10 rounded-full shadow-sm">
@@ -119,27 +124,23 @@
                   </div>
                 </div>
               </td>
-
               <td class="px-6 py-4">
                 <p class="text-[13px] text-gray-700 font-medium">{{ fila.metodo }}</p>
               </td>
-
               <td class="px-6 py-4">
                 <span :class="getBadgeClass(fila.estatus)" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
                   {{ fila.estatus }}
                 </span>
               </td>
-
               <td class="px-6 py-4">
                 <p class="text-[13px] font-bold text-gray-900">{{ fila.monto }}</p>
               </td>
-
               <td class="px-6 py-4">
                 <p class="text-[13px] text-gray-600 font-medium">{{ fila.fecha }}</p>
               </td>
             </tr>
             
-            <tr v-if="filteredServicios.length === 0">
+            <tr v-if="!cargando && filteredServicios.length === 0">
               <td colspan="5" class="py-12 text-center text-gray-400 font-medium text-[13px]">
                 No hay resultados para "{{ searchQuery }}"
               </td>
@@ -170,16 +171,46 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import axios from 'axios'
 
 const searchQuery = ref('')
+const servicios = ref([])
+const cargando = ref(true)
 
-const servicios = ref([
-  { folio: '#JB-5001', cliente: 'Carlos Mendoza', servicio: 'Logística Sénior', fecha: '12/03/2023', estatus: 'Completado', metodo: 'Transferencia', monto: '$12,500.00' },
-  { folio: '#JB-5002', cliente: 'Elena Ramírez', servicio: 'Atención al Cliente', fecha: '05/11/2023', estatus: 'Pendiente', metodo: 'Stripe', monto: '$3,200.00' },
-  { folio: '#JB-5003', cliente: 'Roberto Gómez', servicio: 'Mantenimiento', fecha: '20/01/2023', estatus: 'Cancelado', metodo: 'Efectivo', monto: '$8,000.00' },
-  { folio: '#JB-5004', cliente: 'Sofía Castillo', servicio: 'Soporte Técnico', fecha: '15/05/2023', estatus: 'Verificado', metodo: 'PayPal', monto: '$4,500.00' },
-])
+// Función para obtener los servicios desde Laravel
+const cargarHistorial = async () => {
+  try {
+    const respuesta = await axios.get('http://127.0.0.1:8000/api/dashboard')
+    
+    // Mapeamos los datos de Mongo para la tabla
+    servicios.value = respuesta.data.servicios.map(s => {
+      // Formatear la fecha para que se vea como "15/06/2026"
+      const fechaObj = new Date(s.fecha)
+      const fechaFormateada = fechaObj.toLocaleDateString('es-MX', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      })
+
+      return {
+        folio: s.folio,
+        cliente: s.cliente,
+        servicio: s.servicio,
+        fecha: fechaFormateada,
+        estatus: s.estatus,
+        metodo: s.metodo_pago,
+        monto: `$${s.monto.toLocaleString('en-US', {minimumFractionDigits: 2})}`
+      }
+    })
+  } catch (error) {
+    console.error("Error al cargar el historial:", error)
+  } finally {
+    cargando.value = false
+  }
+}
+
+onMounted(() => {
+  cargarHistorial()
+})
 
 const filteredServicios = computed(() => {
   if (!searchQuery.value) return servicios.value
@@ -192,21 +223,13 @@ const filteredServicios = computed(() => {
   )
 })
 
-// Mapeo de colores idéntico al diseño final para las etiquetas (Pills)
 const getBadgeClass = (estatus) => {
+  if (!estatus) return 'bg-gray-100 text-gray-600'
   const statusLower = estatus.toLowerCase()
-  if (statusLower === 'completado' || statusLower === 'activo') {
-    return 'bg-[#dcfce7] text-[#16a34a]' // Verde
-  }
-  if (statusLower === 'pendiente') {
-    return 'bg-[#ffedd5] text-[#d97706]' // Naranja
-  }
-  if (statusLower === 'cancelado' || statusLower === 'suspendido') {
-    return 'bg-[#fee2e2] text-[#dc2626]' // Rojo
-  }
-  if (statusLower === 'verificado') {
-    return 'bg-[#dbeafe] text-[#2563eb]' // Azul
-  }
+  if (statusLower === 'completado' || statusLower === 'activo') return 'bg-[#dcfce7] text-[#16a34a]' 
+  if (statusLower === 'pendiente') return 'bg-[#ffedd5] text-[#d97706]' 
+  if (statusLower === 'cancelado' || statusLower === 'suspendido') return 'bg-[#fee2e2] text-[#dc2626]' 
+  if (statusLower === 'verificado') return 'bg-[#dbeafe] text-[#2563eb]' 
   return 'bg-gray-100 text-gray-600'
 }
 </script>

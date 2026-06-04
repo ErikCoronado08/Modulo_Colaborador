@@ -1,10 +1,33 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
+import axios from 'axios'
 
 const route = useRoute()
 const router = useRouter()
-const showShell = computed(() => !['login', 'register', 'documents'].includes(route.name))
+const showShell = computed(() => 
+  !['login', 'register', 'documentacion', 'espera-aprobacion'].includes(route.name))
+
+// Variables para guardar lo que llegue de MongoDB
+const perfil = ref(null)
+const cargando = ref(true)
+
+// Función que llama a tu API en Laravel
+const cargarDatosPerfil = async () => {
+  try {
+    const respuesta = await axios.get('http://127.0.0.1:8000/api/dashboard')
+    perfil.value = respuesta.data.perfil
+  } catch (error) {
+    console.error("Error conectando con la API:", error)
+  } finally {
+    cargando.value = false
+  }
+}
+
+// Se ejecuta solito al cargar la página
+onMounted(() => {
+  cargarDatosPerfil()
+})
 
 const logout = () => {
   localStorage.removeItem('authenticated')
@@ -99,13 +122,17 @@ const logout = () => {
             </div>
           </div>
 
-          <div class="flex items-center gap-3 pl-6 border-l border-gray-200">
+          <div v-if="cargando" class="text-sm font-bold text-gray-500">
+            Cargando perfil...
+          </div>
+          
+          <div v-else class="flex items-center gap-3 pl-6 border-l border-gray-200">
             <div class="text-right hidden sm:block">
-              <div class="text-sm font-bold text-gray-800">Eduardo M.</div>
-              <div class="text-[10px] font-bold text-[#C85F10] uppercase tracking-wide">Nivel Pro</div>
+              <div class="text-sm font-bold text-gray-800">{{ perfil.nombre_completo }}</div>
+              <div class="text-[10px] font-bold text-[#C85F10] uppercase tracking-wide">Nivel {{ perfil.nivel }}</div>
             </div>
             <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center font-bold text-[#C85F10] border border-orange-200">
-              ED
+              {{ perfil.nombre_completo.charAt(0) }}
             </div>
           </div>
         </div>

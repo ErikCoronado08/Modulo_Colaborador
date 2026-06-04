@@ -36,7 +36,11 @@
         </div>
 
         <div class="mt-4 mb-4">
-          <h1 class="text-[38px] font-black text-gray-900 tracking-tight leading-none mb-1">$125,250.00 <span class="text-[18px] font-bold text-gray-400 ml-1">MXN</span></h1>
+          <h1 v-if="cargando" class="text-[28px] font-bold text-gray-400">Calculando...</h1>
+          <h1 v-else class="text-[38px] font-black text-gray-900 tracking-tight leading-none mb-1">
+            ${{ perfil.saldo_disponible ? perfil.saldo_disponible.toLocaleString('en-US', {minimumFractionDigits: 2}) : '0.00' }} 
+            <span class="text-[18px] font-bold text-gray-400 ml-1">MXN</span>
+          </h1>
           <p class="text-gray-500 text-[12px] font-medium">Listo para retirar a tu cuenta bancaria</p>
         </div>
 
@@ -201,23 +205,48 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import axios from 'axios'
 
 const searchQuery = ref('')
 const showWithdrawModal = ref(false)
 const withdrawAmount = ref('')
 
-const transactions = ref([
-  { folio: '#JB-801', cliente: 'Anna Míarez', servicio: 'Plomería', fecha: '25/07/2023', estado: 'Completado', monto: '$125,250.00' },
-  { folio: '#JB-802', cliente: 'Marco Manello', servicio: 'Albañilería', fecha: '05/07/2023', estado: 'Pendiente', monto: '$3,200.00' },
-  { folio: '#JB-803', cliente: 'Chato Samaneez', servicio: 'Carpintería', fecha: '05/07/2023', estado: 'Cancelado', monto: '$125,090.00' },
-  { folio: '#JB-804', cliente: 'María Ratez', servicio: 'Limpieza', fecha: '05/07/2023', estado: 'Cancelado', monto: '$9,200.00' },
-])
+// Variables reactivas vacías que se llenarán con la base de datos
+const perfil = ref({})
+const transacciones = ref([])
+const cargando = ref(true)
+
+// Llamada a la API
+const cargarBilletera = async () => {
+  try {
+    const respuesta = await axios.get('http://127.0.0.1:8000/api/dashboard')
+    perfil.value = respuesta.data.perfil
+    
+    // Mapeamos los datos de Mongo para que coincidan con tu tabla
+    transacciones.value = respuesta.data.transacciones.map(tx => ({
+      folio: tx.folio_servicio,
+      cliente: tx.cliente,
+      servicio: tx.servicio,
+      fecha: tx.fecha_transaccion,
+      estado: tx.estado,
+      monto: `$${tx.monto.toFixed(2)}`
+    }))
+  } catch (error) {
+    console.error("Error al cargar la billetera:", error)
+  } finally {
+    cargando.value = false
+  }
+}
+
+onMounted(() => {
+  cargarBilletera()
+})
 
 const filteredTransactions = computed(() => {
-  if (!searchQuery.value) return transactions.value
+  if (!searchQuery.value) return transacciones.value
   const query = searchQuery.value.toLowerCase()
-  return transactions.value.filter(tx => 
+  return transacciones.value.filter(tx => 
     tx.folio.toLowerCase().includes(query) ||
     tx.cliente.toLowerCase().includes(query) ||
     tx.servicio.toLowerCase().includes(query)
@@ -225,6 +254,7 @@ const filteredTransactions = computed(() => {
 })
 
 const getBadgeClass = (estatus) => {
+  if (!estatus) return 'bg-gray-100 text-gray-600'
   const statusLower = estatus.toLowerCase()
   if (statusLower === 'completado') return 'bg-[#dcfce7] text-[#16a34a]'
   if (statusLower === 'pendiente') return 'bg-[#ffedd5] text-[#d97706]'
